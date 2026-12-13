@@ -1,0 +1,6 @@
+{
+  "name": "EXAMSHIELD",
+  "description": "Secure Online Examination and Monitoring System — Group 05 | HITMS",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,444 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student or administrator profile with role and institutional identifiers.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "rollNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "rollNumber", "department", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator authorization record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Examination metadata and student assignment list without answer keys.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "courseCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "passingScore": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "scheduled", "active", "completed"]
+        },
+        "randomizeQuestions": {
+          "type": "boolean"
+        },
+        "randomizeOptions": {
+          "type": "boolean"
+        },
+        "questionCount": {
+          "type": "integer"
+        },
+        "assignedEmails": {
+          "type": "array",
+          "description": "Bounded list (max 50) of assigned student emails."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "title", "courseCode", "description", "durationMinutes", "passingScore", "status", "randomizeQuestions", "randomizeOptions", "questionCount", "assignedEmails", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ExamQuestion": {
+      "title": "ExamQuestion",
+      "description": "Public examination MCQ prompt and four options without the answer key.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1000
+        },
+        "options": {
+          "type": "array",
+          "description": "Exactly 4 string choices."
+        },
+        "orderIndex": {
+          "type": "integer"
+        },
+        "points": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "examId", "prompt", "options", "orderIndex", "points", "createdAt"]
+    },
+    "ExamAnswerKey": {
+      "title": "ExamAnswerKey",
+      "description": "Admin-only correct option indices mapped by question ID.",
+      "type": "object",
+      "properties": {
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "answers": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["examId", "answers", "updatedAt"]
+    },
+    "ExamSession": {
+      "title": "ExamSession",
+      "description": "Active student examination session with server-signed deadline and auto-saved responses.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "submitted", "expired"]
+        },
+        "startedAtMs": {
+          "type": "integer"
+        },
+        "deadlineAtMs": {
+          "type": "integer"
+        },
+        "answers": {
+          "type": "object"
+        },
+        "tabSwitchCount": {
+          "type": "integer"
+        },
+        "sessionTokenSignature": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "examId", "studentUid", "studentEmail", "status", "startedAtMs", "deadlineAtMs", "answers", "tabSwitchCount", "sessionTokenSignature", "createdAt", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Immutable graded student examination submission.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "courseCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "studentUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "studentEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "rollNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "answers": {
+          "type": "object"
+        },
+        "gradedResults": {
+          "type": "object"
+        },
+        "score": {
+          "type": "number"
+        },
+        "earnedPoints": {
+          "type": "integer"
+        },
+        "totalPoints": {
+          "type": "integer"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "tabSwitchCount": {
+          "type": "integer"
+        },
+        "submissionReason": {
+          "type": "string",
+          "enum": ["manual", "auto_timeout", "auto_finalized"]
+        },
+        "startedAtMs": {
+          "type": "integer"
+        },
+        "deadlineAtMs": {
+          "type": "integer"
+        },
+        "submittedAtMs": {
+          "type": "integer"
+        },
+        "integrityHash": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "examId", "examTitle", "courseCode", "studentUid", "studentName", "studentEmail", "rollNumber", "answers", "gradedResults", "score", "earnedPoints", "totalPoints", "passed", "tabSwitchCount", "submissionReason", "startedAtMs", "deadlineAtMs", "submittedAtMs", "integrityHash", "createdAt"]
+    },
+    "SecurityLog": {
+      "title": "SecurityLog",
+      "description": "Immutable examination security and proctoring audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["AUTH_LOGIN", "EXAM_STARTED", "TAB_SWITCH_WARNING", "FULLSCREEN_EXIT", "EXAM_SUBMITTED", "EXAM_AUTO_EXPIRED", "ADMIN_ACTION", "UNAUTHORIZED_ATTEMPT"]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["info", "warning", "critical"]
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "actorEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "examId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "examTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "eventType", "severity", "actorUid", "actorName", "actorEmail", "examId", "examTitle", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated to the owner and admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Administrator authorization records."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Examination definitions readable by admins and assigned students."
+    },
+    "/exams/{examId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/ExamQuestion" },
+      "description": "MCQ questions without answer keys."
+    },
+    "/exams/{examId}/answerKeys/{keyId}": {
+      "schema": { "$ref": "#/entities/ExamAnswerKey" },
+      "description": "Admin-only answer keys hidden from students."
+    },
+    "/examSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ExamSession" },
+      "description": "Active student exam sessions with server-signed deadlines."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Immutable graded exam submissions."
+    },
+    "/securityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SecurityLog" },
+      "description": "Immutable security and proctoring activity feed."
+    }
+  }
+}
